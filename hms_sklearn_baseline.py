@@ -97,8 +97,17 @@ def window_features(spec, cols):
         feats[f"{r}_{b}_std"] = lp.std()
         feats[f"{r}_{b}_min"] = lp.min()
         feats[f"{r}_{b}_max"] = lp.max()
+        #statistieken uitbreiding
         feats[f"{r}_{b}_median"] = np.median(lp)
-        feats[f"{r}_{b}_q75"] = np.percentile(lp,75)
+        q25 = np.percentile(lp,25)
+        q75 = np.percentile(lp,75)
+        feats[f"{r}_{b}_q25"] = q25
+        feats[f"{r}_{b}_q75"] = q75
+        feats[f"{r}_{b}_iqr"] = q75 - q25
+        feats[f"{r}_{b}_var"] = lp.var()
+        feats[f"{r}_{b}_skew"] = skew(lp)
+        feats[f"{r}_{b}_kurt"] = kurtosis(lp)
+
         band_power[(r, b)] = np.nanmean(p) if np.isfinite(p).any() else 0.0
         total[r] += band_power[(r, b)]
     for (r, b), v in band_power.items():                         # share of the region's total power
