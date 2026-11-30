@@ -124,6 +124,8 @@ def window_features(spec, cols):
         alpha_p = feats.get(f"{r}_alpha_mean", 0.0)
         feats[f"{r}_ratio_delta_alpha"] = delta_p / (alpha_p + 1e-6)
 
+        feats[f"{r}_ratio_beta_delta"] = beta_p / (delta_p + 1e-6)
+
     for (r, b), v in band_power.items():  # share of the region's total power
         feats[f"{r}_{b}_rel"] = v / (total[r] + 1e-6)
     for b in BANDS:  # left minus right hemisphere
@@ -138,6 +140,9 @@ def window_features(spec, cols):
     for b in BANDS:
         left_p = band_power.get(("LL", b), 0.0) + band_power.get(("LP", b), 0.0)
         right_p = band_power.get(("RL", b), 0.0) + band_power.get(("RP", b), 0.0)
+        front_p = band_power.get(("LL", b), 0.0) + band_power.get(("RL", b), 0.0)
+        back_p = band_power.get(("LP", b), 0.0) + band_power.get(("RP", b), 0.0)
+        feats[f"front_back_{b}_ratio"] = front_p / (back_p + 1e-6)
 
         diff = abs(left_p - right_p)
         denom = left_p + right_p + 1e-6
