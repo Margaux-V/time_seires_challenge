@@ -97,6 +97,8 @@ def window_features(spec, cols):
         feats[f"{r}_{b}_std"] = lp.std()
         feats[f"{r}_{b}_min"] = lp.min()
         feats[f"{r}_{b}_max"] = lp.max()
+        feats[f"{r}_{b}_median"] = np.median(lp)
+        feats[f"{r}_{b}_q75"] = np.perncentile(lp,75)
         band_power[(r, b)] = np.nanmean(p) if np.isfinite(p).any() else 0.0
         total[r] += band_power[(r, b)]
     for (r, b), v in band_power.items():                         # share of the region's total power
