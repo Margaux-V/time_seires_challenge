@@ -129,6 +129,20 @@ def window_features(spec, cols):
     for b in BANDS:  # left minus right hemisphere
         feats[f"asym_lat_{b}"] = feats[f"LL_{b}_mean"] - feats[f"RL_{b}_mean"]
         feats[f"asym_par_{b}"] = feats[f"LP_{b}_mean"] - feats[f"RP_{b}_mean"]
+
+    for r in REGIONS:
+        tot = total[r] + 1e-6
+        for b in BANDS:
+            feats[f"{r}_{b}_rel_power"] = band_power.get((r, b), 0.0) / tot
+
+    for b in BANDS:
+        left_p = band_power.get(("LL", b), 0.0) + band_power.get(("LP", b), 0.0)
+        right_p = band_power.get(("RL", b), 0.0) + band_power.get(("RP", b), 0.0)
+
+        diff = abs(left_p - right_p)
+        denom = left_p + right_p + 1e-6
+        feats[f"asym_{b}_ratio"] = diff / denom
+
     return feats
 
 
