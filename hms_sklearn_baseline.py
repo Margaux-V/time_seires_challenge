@@ -111,6 +111,11 @@ def window_features(spec, cols):
         feats[f"{r}_{b}_skew"] = skew(lp)
         feats[f"{r}_{b}_kurt"] = kurtosis(lp)
 
+        # NIEUW: Verschil tussen 2e helft en 1e helft van de 10 minuten (tijdsdynamiek)
+        half = spec.shape[0] // 2
+        p_1, p_2 = np.nanmean(spec[:half, idx], axis=1), np.nanmean(spec[half:, idx], axis=1)
+        feats[f"{r}_{b}_trend"] = np.nanmean(p_2) - np.nanmean(p_1)
+
         band_power[(r, b)] = np.nanmean(p) if np.isfinite(p).any() else 0.0
         total[r] += band_power[(r, b)]
 
