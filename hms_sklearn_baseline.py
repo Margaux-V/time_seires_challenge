@@ -23,6 +23,7 @@ import argparse
 import time
 import warnings
 from pathlib import Path
+from zipimport import alt_path_sep
 
 import numpy as np
 import pandas as pd
@@ -112,9 +113,20 @@ def window_features(spec, cols):
 
         band_power[(r, b)] = np.nanmean(p) if np.isfinite(p).any() else 0.0
         total[r] += band_power[(r, b)]
-    for (r, b), v in band_power.items():                         # share of the region's total power
+
+    #frequentie-ratios
+    for r in REGIONS:
+        theta_p = feats.get(f"{r}_theta_mean", 0.0)
+        beta_p = feats.get(f"{r}_beta_mean", 0.0)
+        feats[f"{r}_ratio_theta_beta"] = theta_p / (beta_p + 1e-6)
+
+        delta_p = feats.get(f"{r}_delta_mean", 0.0)
+        alpha_p = feats.get(f"{r}_alpha_mean", 0.0)
+        feats[f"{r}_ratio_delta_alpha"] = delta_p / (alpha_p + 1e-6)
+
+    for (r, b), v in band_power.items():  # share of the region's total power
         feats[f"{r}_{b}_rel"] = v / (total[r] + 1e-6)
-    for b in BANDS:                                              # left minus right hemisphere
+    for b in BANDS:  # left minus right hemisphere
         feats[f"asym_lat_{b}"] = feats[f"LL_{b}_mean"] - feats[f"RL_{b}_mean"]
         feats[f"asym_par_{b}"] = feats[f"LP_{b}_mean"] - feats[f"RP_{b}_mean"]
     return feats
